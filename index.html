@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Estudiantes</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #f4f4f4; }
+    button { margin: 2px; padding: 5px 10px; }
+    #reader { width: 300px; margin: 20px auto; }
+  </style>
+</head>
+<body>
+  <h1>Gestión de Estudiantes</h1>
+  <button onclick="nuevoEstudiante()">Registrar Estudiante</button>
+  <button onclick="exportarBackup()">Exportar Backup</button>
+  <div id="reader"></div>
+  <table id="tablaEstudiantes">
+    <thead>
+      <tr>
+        <th>Nombre</th><th>Edad</th><th>Género</th><th>DNI</th><th>Teléfono</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+let estudiantes = [
+  {nombre:"Ana López", edad:18, genero:"Femenino", dni:"76543211", telefono:"987654321"},
+  {nombre:"Carlos Pérez", edad:19, genero:"Masculino", dni:"76543212", telefono:"987654322"},
+  {nombre:"María Torres", edad:20, genero:"Femenino", dni:"76543213", telefono:"987654323"},
+  {nombre:"José Ramírez", edad:21, genero:"Masculino", dni:"76543214", telefono:"987654324"},
+  {nombre:"Lucía Fernández", edad:22, genero:"Femenino", dni:"76543215", telefono:"987654325"},
+  {nombre:"Miguel Sánchez", edad:23, genero:"Masculino", dni:"76543216", telefono:"987654326"},
+  {nombre:"Rosa Gutiérrez", edad:24, genero:"Femenino", dni:"76543217", telefono:"987654327"},
+  {nombre:"Juan Castillo", edad:25, genero:"Masculino", dni:"76543218", telefono:"987654328"},
+  {nombre:"Elena Vargas", edad:26, genero:"Femenino", dni:"76543219", telefono:"987654329"},
+  {nombre:"Pedro Rojas", edad:27, genero:"Masculino", dni:"76543220", telefono:"987654330"},
+  {nombre:"Sofía Herrera", edad:18, genero:"Femenino", dni:"76543221", telefono:"987654331"},
+  {nombre:"Andrés Medina", edad:19, genero:"Masculino", dni:"76543222", telefono:"987654332"},
+  {nombre:"Valeria Cruz", edad:20, genero:"Femenino", dni:"76543223", telefono:"987654333"},
+  {nombre:"Diego Morales", edad:21, genero:"Masculino", dni:"76543224", telefono:"987654334"},
+  {nombre:"Camila Navarro", edad:22, genero:"Femenino", dni:"76543225", telefono:"987654335"},
+  {nombre:"Javier Aguilar", edad:23, genero:"Masculino", dni:"76543226", telefono:"987654336"},
+  {nombre:"Daniela Paredes", edad:24, genero:"Femenino", dni:"76543227", telefono:"987654337"},
+  {nombre:"Luis Mendoza", edad:25, genero:"Masculino", dni:"76543228", telefono:"987654338"},
+  {nombre:"Gabriela Salazar", edad:26, genero:"Femenino", dni:"76543229", telefono:"987654339"},
+  {nombre:"Ricardo Flores", edad:27, genero:"Masculino", dni:"76543230", telefono:"987654340"}
+];
+
+function renderTabla(){
+  const tbody = document.querySelector("#tablaEstudiantes tbody");
+  tbody.innerHTML = "";
+  estudiantes.forEach((e,i)=>{
+    tbody.innerHTML += `
+      <tr>
+        <td>${e.nombre}</td><td>${e.edad}</td><td>${e.genero}</td><td>${e.dni}</td><td>${e.telefono}</td>
+        <td>
+          <button onclick="editarEstudiante(${i})">Editar</button>
+          <button onclick="eliminarEstudiante(${i})">Eliminar</button>
+        </td>
+      </tr>`;
+  });
+}
+renderTabla();
+
+function nuevoEstudiante(){
+  Swal.fire({
+    title: 'Nuevo Estudiante',
+    html: `
+      <input id="nombre" class="swal2-input" placeholder="Nombre">
+      <input id="edad" type="number" class="swal2-input" placeholder="Edad">
+      <input id="genero" class="swal2-input" placeholder="Género">
+      <input id="dni" class="swal2-input" placeholder="DNI">
+      <input id="telefono" class="swal2-input" placeholder="Teléfono">`,
+    preConfirm: ()=>{
+      return {
+        nombre:document.getElementById('nombre').value,
+        edad:document.getElementById('edad').value,
+        genero:document.getElementById('genero').value,
+        dni:document.getElementById('dni').value,
+        telefono:document.getElementById('telefono').value
+      }
+    }
+  }).then(res=>{
+    if(res.value){ estudiantes.push(res.value); renderTabla(); }
+  });
+}
+
+function editarEstudiante(i){
+  let e = estudiantes[i];
+  Swal.fire({
+    title: 'Editar Estudiante',
+    html: `
+      <input id="nombre" class="swal2-input" value="${e.nombre}">
+      <input id="edad" type="number" class="swal2-input" value="${e.edad}">
+      <input id="genero" class="swal2-input" value="${e.genero}">
+      <input id="dni" class="swal2-input" value="${e.dni}">
+      <input id="telefono" class="swal2-input" value="${e.telefono}">`,
+    preConfirm: ()=>{
+      return {
+        nombre:document.getElementById('nombre').value,
+        edad:document.getElementById('edad').value,
+        genero:document.getElementById('genero').value,
+        dni:document.getElementById('dni').value,
+        telefono:document.getElementById('telefono').value
+      }
+    }
+  }).then(res=>{
+    if(res.value){ estudiantes[i]=res.value; renderTabla(); }
+  });
+}
+
+function eliminarEstudiante(i){
+  Swal.fire({
+    title: '¿Eliminar?',
+    text: estudiantes[i].nombre,
+    icon: 'warning',
+    showCancelButton: true
+  }).then(res=>{
+    if(res.isConfirmed){ estudiantes.splice(i,1); renderTabla(); }
+  });
+}
+
+function exportarBackup(){
+  const blob = new Blob([`let backupEstudiantes = ${JSON.stringify(estudiantes,null,2)};`], {type:"application/javascript"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backupEstudiantes.js";
+  a.click();
+}
+
+// QR lector para asistencias
+function iniciarQR(){
+  let html5QrCode = new Html5Qrcode("reader");
+  html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 },
+    qrCodeMessage => {
+      Swal.fire("Asistencia registrada", "Código: "+qrCodeMessage, "success");
+    },
+    errorMessage => {}
+  );
+}
+iniciarQR();
+</script>
+</body>
+</html>
+
+
+
+
